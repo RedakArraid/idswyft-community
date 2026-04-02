@@ -1,14 +1,69 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { C } from '../../theme';
+import { AmbientGlow } from './DemoShared';
+
+const MESSAGES = [
+  'Extracting document text\u2026',
+  'Reading document fields\u2026',
+  'Analyzing image quality\u2026',
+];
+
+const TAGS = ['OCR scan', 'Field extraction', 'Quality check'];
 
 export const ProcessingStep: React.FC = () => {
+  const [msgIdx, setMsgIdx] = useState(0);
+
+  useEffect(() => {
+    const iv = setInterval(() => setMsgIdx(i => (i + 1) % MESSAGES.length), 1800);
+    return () => clearInterval(iv);
+  }, []);
+
   return (
-    <div style={{ textAlign: 'center', padding: '40px 0' }}>
-      <h2 style={{ fontSize: 18, fontWeight: 600, color: C.text, marginBottom: 20 }}>Processing Document</h2>
-      <div className="animate-spin" style={{ width: 40, height: 40, borderRadius: '50%', border: `3px solid ${C.border}`, borderTopColor: C.cyan, margin: '0 auto 16px' }} />
-      <p style={{ color: C.muted, fontSize: 13 }}>
-        Extracting information with OCR and PDF417 barcode scanning...
+    <div
+      className="demo-fade-up"
+      style={{
+        textAlign: 'center', padding: '48px 0', position: 'relative',
+        display: 'flex', flexDirection: 'column', alignItems: 'center',
+      }}
+    >
+      <AmbientGlow />
+
+      {/* Spinner */}
+      <div style={{
+        width: 80, height: 80,
+        border: `2.5px solid ${C.cyanDim}`,
+        borderTopColor: C.cyan, borderRadius: '50%',
+        boxShadow: '0 0 30px rgba(34,211,238,0.1)',
+        animation: 'dSpin 1s linear infinite',
+        marginBottom: 18,
+      }} />
+
+      {/* Cycling message */}
+      <p style={{
+        fontFamily: C.sans, fontSize: 16, fontWeight: 700,
+        color: C.text, marginBottom: 6,
+      }}>
+        {MESSAGES[msgIdx]}
       </p>
+
+      <p style={{
+        fontFamily: C.mono, fontSize: 11, color: C.muted,
+        letterSpacing: '0.08em',
+      }}>
+        This only takes a moment
+      </p>
+
+      {/* Status tags */}
+      <div style={{ display: 'flex', gap: 8, marginTop: 24, flexWrap: 'wrap', justifyContent: 'center' }}>
+        {TAGS.map(tag => (
+          <span key={tag} style={{
+            padding: '5px 10px', borderRadius: 20,
+            background: C.cyanDim, border: `1px solid ${C.cyanBorder}`,
+            fontFamily: C.mono, fontSize: 10,
+            color: C.cyan, opacity: 0.7,
+          }}>{tag}</span>
+        ))}
+      </div>
     </div>
   );
 };
