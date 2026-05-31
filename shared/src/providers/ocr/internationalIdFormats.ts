@@ -250,6 +250,66 @@ export const INTERNATIONAL_ID_FORMATS: Record<string, CountryIdFormat> = {
     ],
   },
 
+  CI: {
+    // Cote d'Ivoire — biometric passport, national identity card (CNI),
+    // and driving licence. French-language layouts with ICAO MRZ on passports
+    // and commonly on newer national ID cards.
+    country: 'CI',
+    document_types: [
+      {
+        type: 'passport',
+        // Ivorian passports are ICAO-compliant. Keep the document number pattern
+        // broad until we validate against production samples.
+        id_number_regex: /^[A-Z0-9]{6,12}$/,
+        field_labels: {
+          name: [/\bnom\b/i, /\bpr[eé]noms?\b/i, /surname/i, /given\s*names?/i, /\bname\b/i],
+          date_of_birth: [/date\s*de\s*naissance/i, /n[eé]\s*le/i, /date\s*of\s*birth/i, /dob/i],
+          expiry_date: [/date\s*d'?\s*expiration/i, /date\s*d'?\s*expiration\s*du\s*passeport/i, /date\s*of\s*expiry/i, /expiry/i],
+          id_number: [/passeport\s*n[°o]/i, /n[°o]\s*du\s*passeport/i, /num[eé]ro\s*du\s*passeport/i, /passport\s*no/i, /document\s*no/i],
+          nationality: [/nationalit[eé]/i, /ivoirien(?:ne)?/i, /c[oô]te\s*d'?\s*ivoire/i, /nationality/i],
+          address: [/adresse/i, /domicile/i, /address/i],
+          issuing_authority: [/autorit[eé]/i, /d[eé]livr[eé]\s*par/i, /authority/i],
+        },
+        date_format: 'DMY',
+        has_mrz: true,
+      },
+      {
+        type: 'national_id',
+        // CNI / NNI values vary by generation and OCR spacing. Accept broad
+        // alphanumeric IDs while still requiring digits.
+        id_number_regex: /^(?=.*\d)[A-Z0-9\-]{6,20}$/,
+        field_labels: {
+          name: [/\bnom\b/i, /\bpr[eé]noms?\b/i, /nom\s*et\s*pr[eé]noms?/i, /\bname\b/i],
+          date_of_birth: [/date\s*de\s*naissance/i, /n[eé]\s*le/i, /date\s*of\s*birth/i, /dob/i],
+          expiry_date: [/date\s*d'?\s*expiration/i, /valable\s*jusqu/i, /expiry/i],
+          id_number: [/n[°o]\s*(?:cni|nni|carte|document)/i, /num[eé]ro\s*(?:cni|nni|de\s*carte|du\s*document)/i, /carte\s*nationale/i, /id\s*no/i, /document\s*no/i],
+          nationality: [/nationalit[eé]/i, /ivoirien(?:ne)?/i, /c[oô]te\s*d'?\s*ivoire/i, /nationality/i],
+          address: [/adresse/i, /domicile/i, /lieu\s*de\s*r[eé]sidence/i, /address/i],
+          issuing_authority: [/oneci/i, /office\s*national\s*de\s*l'?etat\s*civil/i, /autorit[eé]/i, /d[eé]livr[eé]\s*par/i, /authority/i],
+        },
+        date_format: 'DMY',
+        has_mrz: true,
+      },
+      {
+        type: 'drivers_license',
+        // Permit numbers are not consistently documented publicly across
+        // generations, so keep validation broad and rely on OCR confidence.
+        id_number_regex: /^(?=.*\d)[A-Z0-9\-]{5,20}$/,
+        field_labels: {
+          name: [/\bnom\b/i, /\bpr[eé]noms?\b/i, /nom\s*et\s*pr[eé]noms?/i, /\bname\b/i],
+          date_of_birth: [/date\s*de\s*naissance/i, /n[eé]\s*le/i, /date\s*of\s*birth/i, /dob/i],
+          expiry_date: [/date\s*d'?\s*expiration/i, /valable\s*jusqu/i, /expiry/i],
+          id_number: [/permis\s*(?:de\s*conduire)?\s*n[°o]/i, /n[°o]\s*permis/i, /num[eé]ro\s*du\s*permis/i, /licence\s*no/i, /license\s*no/i],
+          nationality: [/nationalit[eé]/i, /ivoirien(?:ne)?/i, /nationality/i],
+          address: [/adresse/i, /domicile/i, /address/i],
+          issuing_authority: [/minist[eè]re\s*des\s*transports/i, /autorit[eé]/i, /d[eé]livr[eé]\s*par/i, /authority/i],
+        },
+        date_format: 'DMY',
+        has_mrz: false,
+      },
+    ],
+  },
+
   IT: {
     country: 'IT',
     document_types: [
@@ -586,6 +646,9 @@ export const INTERNATIONAL_HEADER_NOISE = new Set([
   'personalausweis', 'f\u00fchrerschein', 'bundesrepublik deutschland',
   // French
   "carte nationale d'identit\u00e9", 'permis de conduire', 'r\u00e9publique fran\u00e7aise',
+  // Cote d'Ivoire
+  "r\u00e9publique de c\u00f4te d'ivoire", "republique de cote d'ivoire",
+  "carte nationale d'identit\u00e9 cedeao", 'oneci',
   // Haiti — French + Haitian Creole
   "r\u00e9publique d'ha\u00efti", "repiblik dayiti",
   "carte d'identification nationale", "kat idantifikasyon nasyonal",

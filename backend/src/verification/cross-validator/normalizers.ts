@@ -26,6 +26,7 @@ const COUNTRY_MAP: Record<string, string> = {
   // Middle East / Africa
   AE: 'ARE', SA: 'SAU', IL: 'ISR', TR: 'TUR', EG: 'EGY',
   ZA: 'ZAF', NG: 'NGA', KE: 'KEN', GH: 'GHA', TZ: 'TZA',
+  CI: 'CIV',
   // Other
   RU: 'RUS', UA: 'UKR', PK: 'PAK', BD: 'BGD',
   // MRZ single-letter codes

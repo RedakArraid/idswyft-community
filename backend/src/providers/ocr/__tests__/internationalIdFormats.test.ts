@@ -39,6 +39,24 @@ describe('International ID Format Registry', () => {
       expect(format).not.toBeNull();
       expect(format!.date_format).toBe('YMD');
     });
+
+    it('returns formats for Ivorian identity documents', () => {
+      expect(getCountryFormat('CI', 'passport')).toMatchObject({
+        type: 'passport',
+        date_format: 'DMY',
+        has_mrz: true,
+      });
+      expect(getCountryFormat('CI', 'national_id')).toMatchObject({
+        type: 'national_id',
+        date_format: 'DMY',
+        has_mrz: true,
+      });
+      expect(getCountryFormat('CI', 'drivers_license')).toMatchObject({
+        type: 'drivers_license',
+        date_format: 'DMY',
+        has_mrz: false,
+      });
+    });
   });
 
   describe('validateIdNumber', () => {
@@ -65,6 +83,19 @@ describe('International ID Format Registry', () => {
       expect(validateIdNumber('BR', 'drivers_license', '12345678901')).toBe(true);
     });
 
+    // Cote d'Ivoire
+    it('validates broad Ivorian document numbers', () => {
+      expect(validateIdNumber('CI', 'passport', 'AB123456')).toBe(true);
+      expect(validateIdNumber('CI', 'national_id', 'CI-123456789')).toBe(true);
+      expect(validateIdNumber('CI', 'drivers_license', 'PC1234567')).toBe(true);
+    });
+
+    it('rejects invalid Ivorian document numbers', () => {
+      expect(validateIdNumber('CI', 'passport', '123')).toBe(false);
+      expect(validateIdNumber('CI', 'national_id', 'ABCDEF')).toBe(false);
+      expect(validateIdNumber('CI', 'drivers_license', 'ABCD')).toBe(false);
+    });
+
     // Singapore NRIC
     it('validates Singapore NRIC', () => {
       expect(validateIdNumber('SG', 'national_id', 'S1234567A')).toBe(true);
@@ -77,7 +108,7 @@ describe('International ID Format Registry', () => {
   });
 
   describe('registry coverage', () => {
-    const expectedCountries = ['GB', 'CA', 'AU', 'NZ', 'DE', 'FR', 'IT', 'ES', 'NL',
+    const expectedCountries = ['GB', 'CA', 'AU', 'NZ', 'DE', 'FR', 'HT', 'CI', 'IT', 'ES', 'NL',
       'BR', 'MX', 'AR', 'JP', 'KR', 'IN', 'SG', 'PH', 'TH', 'VN'];
 
     for (const country of expectedCountries) {

@@ -160,6 +160,7 @@ describe('MRZ Service', () => {
       expect(alpha3ToAlpha2('FRA')).toBe('FR');
       expect(alpha3ToAlpha2('BRA')).toBe('BR');
       expect(alpha3ToAlpha2('JPN')).toBe('JP');
+      expect(alpha3ToAlpha2('CIV')).toBe('CI');
     });
 
     it('handles D (Germany MRZ code)', () => {
