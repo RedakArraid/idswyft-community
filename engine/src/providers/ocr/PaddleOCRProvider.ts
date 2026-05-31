@@ -204,10 +204,11 @@ function parseAamvaDate(s: string): string | null {
 function findAllDates(text: string, hint?: 'DMY' | 'MDY' | 'YMD'): string[] {
   const results: string[] = [];
   // Numeric dates: DD/MM/YYYY etc.
-  const re = /(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})/g;
+  const re = /\b(\d{1,2})[\/\-\.\s]+(\d{1,2})[\/\-\.\s]+(\d{2,4})\b/g;
   let m: RegExpExecArray | null;
   while ((m = re.exec(text)) !== null) {
-    const norm = standardizeDateFormat(m[0], hint);
+    const dateVal = m[0].replace(/\s+/g, '/');
+    const norm = standardizeDateFormat(dateVal, hint);
     if (norm) results.push(norm);
   }
   // Month-name dates: "1 JAN 1981", "JAN 1, 1981"
@@ -331,8 +332,27 @@ export class PaddleOCRProvider implements OCRProvider {
       });
     }
 
+    // Auto-detect country from raw text if not specified (for localized layouts)
+    let resolvedCountry = issuingCountry;
+    if (!resolvedCountry && result.text) {
+      const upperText = result.text.toUpperCase();
+      if (upperText.includes('REPUBLIQUE FRANCAISE') || upperText.includes("D'IDENTITE") || upperText.includes('RÉPUBLIQUE FRANÇAISE') || upperText.includes('FRANCAISE')) {
+        resolvedCountry = 'FR';
+      } else if (upperText.includes('BUNDESREPUBLIK DEUTSCHLAND') || upperText.includes('DEUTSCHLAND')) {
+        resolvedCountry = 'DE';
+      } else if (upperText.includes('REPUBLICA ITALIANA') || upperText.includes('REPUBBLICA ITALIANA')) {
+        resolvedCountry = 'IT';
+      } else if (upperText.includes('ESPAÑA') || upperText.includes('ESPANA') || upperText.includes('REINO DE ESPAÑA')) {
+        resolvedCountry = 'ES';
+      } else if (upperText.includes('HAITI') || upperText.includes("D'HAITI") || upperText.includes('HAÏTI')) {
+        resolvedCountry = 'HT';
+      } else if (upperText.includes('GELDIG TOT') || upperText.includes('RIJBEWIJS') || upperText.includes('KONINKRIJK DER NEDERLANDEN')) {
+        resolvedCountry = 'NL';
+      }
+    }
+
     // Country-aware routing: use international extraction for non-US countries
-    const country = issuingCountry?.toUpperCase();
+    const country = resolvedCountry?.toUpperCase();
     const countryFormat = country ? getCountryFormat(country, resolvedDocType) : null;
 
     if (country && country !== 'US' && countryFormat) {
@@ -1377,7 +1397,7 @@ export class PaddleOCRProvider implements OCRProvider {
     // Known label fragments (English + common European + Haitian Creole)
     if (/\b(surname|given\s*name|first\s*name|last\s*name|family\s*name|date\s*of\s*birth|nationality|passport|card\s*no|document|expiry|number)\b/i.test(v)) return true;
     if (/\b(date\s*de\s*naissance|lieu\s*de\s*naissance|date\s*d'?\s*expiration|date\s*d'?\s*[eé]mission|num[eé]ro\s*de\s*carte|nationalit[eé]|pr[eé]nom)(?![A-Za-z])/i.test(v)) return true;
-    if (/\b(kat\s*la\s*f[eè]t|kat\s*la\s*fini|dat\s*(?:ou\s*)?f[eè]t|kote\s*(?:ou\s*)?f[eè]t|nimewo\s*kat|nimewo\s*idantifikasyon|nasyonalite|siyati\s*m[eè]t)\b/i.test(v)) return true;
+    if (/\b(kat\s*la\s*f[eè]t|kat\s*la\s*fini|dat\s*(?:ou\s*)?f[eè]t|kote\s*(?:ou\s*)?f[eè]t|nimewo\s*kat|nimewo\s*idantifikasyon|nasyonalite|siyati\s*m[eè]t|de\s*naiss\.?)\b/i.test(v)) return true;
     // Passport/card field markers (e.g., "***" or "* text *")
     if (/^\*+/.test(v)) return true;
     return false;
@@ -1727,6 +1747,13 @@ export class PaddleOCRProvider implements OCRProvider {
       } else if (slashParts.length === 1) {
         cleaned = slashParts[0];
       }
+
+      // If we have a tabular row with a 3-letter ISO code (e.g. "F FRA 14 06 2000"), extract it
+      const isoM = cleaned.match(/\b([A-Z]{3})\b/);
+      if (isoM) {
+        cleaned = isoM[1];
+      }
+
       if (cleaned.length >= 2 && cleaned.length <= 30 && !this.isLabelOrNoise(cleaned)) {
         ocrData.nationality = cleaned;
         ocrData.confidence_scores!.nationality = conf;
@@ -2013,9 +2040,11 @@ export class PaddleOCRProvider implements OCRProvider {
     // Try month-name dates first (e.g., "1 JAN 1981")
     const monthName = parseMonthNameDate(text);
     if (monthName) return monthName;
-    // Numeric dates (e.g., "01/01/1981")
-    const m = text.match(/(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})/);
-    return m ? standardizeDateFormat(m[0], hint) : null;
+    // Numeric dates (e.g., "01/01/1981" or "14 06 2000")
+    const m = text.match(/\b(\d{1,2})[\/\-\.\s]+(\d{1,2})[\/\-\.\s]+(\d{2,4})\b/);
+    if (!m) return null;
+    const dateVal = m[0].replace(/\s+/g, '/');
+    return standardizeDateFormat(dateVal, hint);
   }
 
   /**

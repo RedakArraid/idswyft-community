@@ -121,10 +121,11 @@ export function parseAamvaDate(s: string): string | null {
 export function findAllDates(text: string, hint?: 'DMY' | 'MDY' | 'YMD'): string[] {
   const results: string[] = [];
   // Numeric dates: DD/MM/YYYY etc.
-  const re = /(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})/g;
+  const re = /\b(\d{1,2})[\/\-\.\s]+(\d{1,2})[\/\-\.\s]+(\d{2,4})\b/g;
   let m: RegExpExecArray | null;
   while ((m = re.exec(text)) !== null) {
-    const norm = standardizeDateFormat(m[0], hint);
+    const dateVal = m[0].replace(/\s+/g, '/');
+    const norm = standardizeDateFormat(dateVal, hint);
     if (norm) results.push(norm);
   }
   // Month-name dates: "1 JAN 1981", "JAN 1, 1981"

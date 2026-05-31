@@ -67,8 +67,27 @@ export class PaddleOCRProvider implements OCRProvider {
       });
     }
 
+    // Auto-detect country from raw text if not specified (for localized layouts)
+    let resolvedCountry = issuingCountry;
+    if (!resolvedCountry && result.text) {
+      const upperText = result.text.toUpperCase();
+      if (upperText.includes('REPUBLIQUE FRANCAISE') || upperText.includes("D'IDENTITE") || upperText.includes('RÉPUBLIQUE FRANÇAISE') || upperText.includes('FRANCAISE')) {
+        resolvedCountry = 'FR';
+      } else if (upperText.includes('BUNDESREPUBLIK DEUTSCHLAND') || upperText.includes('DEUTSCHLAND')) {
+        resolvedCountry = 'DE';
+      } else if (upperText.includes('REPUBLICA ITALIANA') || upperText.includes('REPUBBLICA ITALIANA')) {
+        resolvedCountry = 'IT';
+      } else if (upperText.includes('ESPAÑA') || upperText.includes('ESPANA') || upperText.includes('REINO DE ESPAÑA')) {
+        resolvedCountry = 'ES';
+      } else if (upperText.includes('HAITI') || upperText.includes("D'HAITI") || upperText.includes('HAÏTI')) {
+        resolvedCountry = 'HT';
+      } else if (upperText.includes('GELDIG TOT') || upperText.includes('RIJBEWIJS') || upperText.includes('KONINKRIJK DER NEDERLANDEN')) {
+        resolvedCountry = 'NL';
+      }
+    }
+
     // Language awareness: log when non-Latin script detected
-    const country = issuingCountry?.toUpperCase();
+    const country = resolvedCountry?.toUpperCase();
     if (country && !isDefaultModelSupported(country)) {
       const script = getDocumentScript(country);
       logger.info('Non-Latin script detected — extraction quality may vary', {

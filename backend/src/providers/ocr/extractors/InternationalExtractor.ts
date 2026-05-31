@@ -144,6 +144,13 @@ export class InternationalExtractor extends BaseExtractor {
       } else if (slashParts.length === 1) {
         cleaned = slashParts[0];
       }
+
+      // If we have a tabular row with a 3-letter ISO code (e.g. "F FRA 14 06 2000"), extract it
+      const isoM = cleaned.match(/\b([A-Z]{3})\b/);
+      if (isoM) {
+        cleaned = isoM[1];
+      }
+
       if (cleaned.length >= 2 && cleaned.length <= 30 && !this.isLabelOrNoise(cleaned)) {
         ocrData.nationality = cleaned;
         ocrData.confidence_scores!.nationality = conf;

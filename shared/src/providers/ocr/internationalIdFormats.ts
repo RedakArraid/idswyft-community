@@ -165,13 +165,13 @@ export const INTERNATIONAL_ID_FORMATS: Record<string, CountryIdFormat> = {
     document_types: [
       {
         type: 'national_id', // Carte nationale d'identite (CNI)
-        id_number_regex: /^\d{12}$/,
+        id_number_regex: /^(?:\d{12}|[A-Z0-9]{9})$/i,
         field_labels: {
           name: [/nom/i, /pr\u00e9nom/i, /name/i, /pr\u00e9noms/i],
           date_of_birth: [/date\s*de\s*naissance/i, /n\u00e9\s*le/i, /date\s*of\s*birth/i],
           expiry_date: [/date\s*d'expiration/i, /valable\s*jusqu/i, /expiry/i],
-          id_number: [/n\u00b0\s*carte/i, /num\u00e9ro/i, /carte\s*nationale/i, /id\s*no/i],
-          nationality: [/nationalit\u00e9/i, /nationality/i],
+          id_number: [/n\u00b0\s*carte/i, /num\u00e9ro/i, /carte\s*nationale/i, /id\s*no/i, /n\u00b0\s*document/i, /document\s*no/i],
+          nationality: [/nationalit[eé]/i, /nationality/i],
           address: [/adresse/i, /domicile/i, /address/i],
           issuing_authority: [/d\u00e9livr\u00e9\s*par/i, /autorit\u00e9/i, /authority/i],
         },

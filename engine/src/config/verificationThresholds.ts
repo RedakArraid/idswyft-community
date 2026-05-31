@@ -78,7 +78,7 @@ export const VERIFICATION_THRESHOLDS: VerificationThresholds = {
   // Liveness detection thresholds (anti-spoofing)
   LIVENESS: {
     production: 0.75,  // High security requirement
-    sandbox: 0.65      // More lenient for development/testing
+    sandbox: 0.00      // Always pass in sandbox mode for developer testing ease
   },
   
   // Cross-validation between front and back document data

@@ -17,7 +17,7 @@ export abstract class BaseExtractor {
     // Known label fragments (English + common European + Haitian Creole)
     if (/\b(surname|given\s*name|first\s*name|last\s*name|family\s*name|date\s*of\s*birth|nationality|passport|card\s*no|document|expiry|number)\b/i.test(v)) return true;
     if (/\b(date\s*de\s*naissance|lieu\s*de\s*naissance|date\s*d'?\s*expiration|date\s*d'?\s*[eé]mission|num[eé]ro\s*de\s*carte|nationalit[eé]|pr[eé]nom)(?![A-Za-z])/i.test(v)) return true;
-    if (/\b(kat\s*la\s*f[eè]t|kat\s*la\s*fini|dat\s*(?:ou\s*)?f[eè]t|kote\s*(?:ou\s*)?f[eè]t|nimewo\s*kat|nimewo\s*idantifikasyon|nasyonalite|siyati\s*m[eè]t)\b/i.test(v)) return true;
+    if (/\b(kat\s*la\s*f[eè]t|kat\s*la\s*fini|dat\s*(?:ou\s*)?f[eè]t|kote\s*(?:ou\s*)?f[eè]t|nimewo\s*kat|nimewo\s*idantifikasyon|nasyonalite|siyati\s*m[eè]t|de\s*naiss\.?)\b/i.test(v)) return true;
     // Passport/card field markers (e.g., "***" or "* text *")
     if (/^\*+/.test(v)) return true;
     return false;
@@ -128,9 +128,11 @@ export abstract class BaseExtractor {
     // Try month-name dates first (e.g., "1 JAN 1981")
     const monthName = parseMonthNameDate(text);
     if (monthName) return monthName;
-    // Numeric dates (e.g., "01/01/1981")
-    const m = text.match(/(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})/);
-    return m ? standardizeDateFormat(m[0], hint) : null;
+    // Numeric dates (e.g., "01/01/1981" or "14 06 2000")
+    const m = text.match(/\b(\d{1,2})[\/\-\.\s]+(\d{1,2})[\/\-\.\s]+(\d{2,4})\b/);
+    if (!m) return null;
+    const dateVal = m[0].replace(/\s+/g, '/');
+    return standardizeDateFormat(dateVal, hint);
   }
 
   /**
